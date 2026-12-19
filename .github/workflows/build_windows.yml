@@ -1,0 +1,20 @@
+name: Build LiquidWarpPro Windows x64 Setup
+on:
+  push:
+    branches: [ main ]
+jobs:
+  build-windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 --branch OFX_Release_1_4_TAG https://github.com/AcademySoftwareFoundation/openfx.git openfx
+      - run: cmake -S . -B build-win -A x64 -DOFX_INCLUDE_DIR=openfx/include
+      - run: cmake --build build-win --config Release
+      - name: Build One-Click Inno Setup Installer (.exe)
+        run: iscc installer/LiquidWarpPro_Setup.iss
+      - name: Package Release ZIP
+        run: Compress-Archive -Path release/Windows/LiquidWarpPro_Windows_x64_Setup.exe -DestinationPath release/Windows/LiquidWarpPro_Windows_x64.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiquidWarpPro_Windows_x64
+          path: release/Windows/LiquidWarpPro_Windows_x64.zip
